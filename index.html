@@ -1,82 +1,60 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>入梦 · 开屏</title><style>
+<title>入梦</title><style>
 @font-face{font-family:CI;src:url(ci.ttf)}@font-face{font-family:N;src:url(vf.ttf)}@font-face{font-family:SC;src:url(sc.ttf)}
-html,body{margin:0;height:100%;background:#e9e9e7;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-</style></head><body><canvas id="c"></canvas><script>
-const C=document.getElementById('c'),X=C.getContext('2d'),W=1080,H=1920,PI=Math.PI,DUR=9.0;
+html,body{margin:0;height:100%;background:#0c0c0d;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+</head><body><canvas id="c"></canvas><script>
+const C=document.getElementById('c'),X=C.getContext('2d'),W=1080,H=1920,PI=Math.PI,DUR=8.6;
 const cl=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
 const eio=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const eo=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);const ei=t=>{t=Math.max(0,Math.min(1,t));return t*t*t};
-function R(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+const lerp=(a,b,k)=>a+(b-a)*k;
+let seed=5;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
 let S=1,OX=0,OY=0,D=1;const IM={};
 function fit(){D=Math.min(2,devicePixelRatio||1);C.width=innerWidth*D;C.height=innerHeight*D;S=Math.max(innerWidth/W,innerHeight/H);OX=(innerWidth-W*S)/2;OY=(innerHeight-H*S)/2}
 addEventListener('resize',fit);
-const PX=538,PY=1176,PRX=300,PRY=100;const MX=540,MY0=560,MR=150;
-function sp(str,x,y,tr){let w=0;for(const c of str)w+=X.measureText(c).width+tr;w-=tr;let cx=x-w/2;X.textAlign='left';for(const c of str){X.fillText(c,cx,y);cx+=X.measureText(c).width+tr}X.textAlign='center'}
-function bubble(x,y,r,a){if(a<=0)return;X.save();X.globalAlpha=a;X.strokeStyle='rgba(255,255,255,.75)';X.lineWidth=Math.max(1,r*.06);X.beginPath();X.arc(x,y,r,0,2*PI);X.stroke();
- X.fillStyle='rgba(255,255,255,.08)';X.fill();X.strokeStyle='rgba(255,255,255,.95)';X.lineWidth=Math.max(1,r*.09);X.beginPath();X.arc(x,y,r*.72,PI*1.1,PI*1.45);X.stroke();X.restore()}
-const LINES=[['我梦见你在窗边读一封旧信',470,1240,5.0],['风把日期吹回了去年',660,1020,5.35],['月亮掉进水里 没有声音',450,760,5.7],['醒来时 手心还是凉的',620,1440,6.0]];
-const BB=[...Array(46)].map((_,i)=>({x:R(i)*W,s:R(i+3)*1,r:6+Math.pow(R(i+5),2)*60,sp:.6+R(i+9)*.8,w:R(i+11)*6.28}));
+const CH={x:617,y:1313};
+const PAP=[...Array(16)].map((_,i)=>({t0:4.4+rnd()*2.2,y0:700+rnd()*500,dy:-500-rnd()*700,dx:700+rnd()*500,sz:.6+rnd()*.8,sp:2+rnd()*4,ph:rnd()*6,wob:40+rnd()*80}));
+function lidOpen(t){ // 1 open .. 0 closed
+ if(t<.9)return 1; if(t<1.7)return lerp(1,.28,eio(cl(t,.9,1.7))); if(t<2.0)return lerp(.28,.42,eio(cl(t,1.7,2.0))); return lerp(.42,0,eio(cl(t,2.0,2.7)))}
+function lids(o){if(o>=1)return;const cx=540,cy=960,hw=760,hmax=1150;const h=o*hmax;
+ X.fillStyle='#0c0c0d';
+ X.beginPath();X.moveTo(-10,-10);X.lineTo(W+10,-10);X.lineTo(W+10,cy);for(let x=W+10;x>=-10;x-=10){const u=(x-cx)/hw;const y=cy-h*Math.max(0,1-u*u);X.lineTo(x,y)}X.closePath();X.fill();
+ X.beginPath();X.moveTo(-10,H+10);X.lineTo(W+10,H+10);X.lineTo(W+10,cy);for(let x=W+10;x>=-10;x-=10){const u=(x-cx)/hw;const y=cy+h*.82*Math.max(0,1-u*u);X.lineTo(x,y)}X.closePath();X.fill();
+ // lashes on upper lid
+ X.strokeStyle='rgba(12,12,13,.85)';X.lineWidth=2.2;X.lineCap='round';for(let i=0;i<46;i++){const x=cx-hw*.92+i/45*hw*1.84;const u=(x-cx)/hw;const y=cy-h*Math.max(0,1-u*u);const a=PI/2+u*.9;const L=(26+18*Math.sin(i*1.7))*(1-Math.abs(u)*.6)*(o>.02?1:0);
+  X.beginPath();X.moveTo(x,y);X.quadraticCurveTo(x+Math.cos(a)*L*.6+u*6,y+Math.sin(a)*L*.3+4,x+Math.cos(a)*L+u*14,y+L*.9);X.stroke()}}
+function sp(str,x,y,tr){let w=0;for(const c of str)w+=X.measureText(c).width+tr;w-=tr;let cx=x-w/2;X.textAlign='left';for(const c of str){X.fillText(c,cx,y);cx+=X.measureText(c).width+tr}}
 window.draw=function(t){
- X.setTransform(1,0,0,1,0,0);X.fillStyle='#e9e9e7';X.fillRect(0,0,C.width,C.height);X.setTransform(S*D,0,0,S*D,OX*D,OY*D);
- const dive=ei(cl(t,3.5,4.75));const uw=eio(cl(t,4.35,4.95));
- // ---- ABOVE: scene ----
- if(uw<1){X.save();
-  const z=(1.08-.08*eo(cl(t,0,3.4)))*(1+7*dive);const fy=PY;X.translate(PX,fy);X.scale(z,z);X.translate(-PX,-fy+(1-eo(cl(t,0,3.4)))*30);
-  X.drawImage(IM.scene,0,0,W,H);
-  // fog drift
-  for(let k=0;k<5;k++){const fx=((R(k)*W+t*(14+k*6))%(W+600))-300,fy2=1300+R(k+4)*500;X.save();X.globalAlpha=.22;const g=X.createRadialGradient(fx,fy2,0,fx,fy2,300);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(fx-300,fy2-300,600,600);X.restore()}
-  // pool: moon reflection + ripples
-  const my=MY0-(1-eo(cl(t,.6,1.8)))*380+Math.sin(t*1.3)*6;
-  X.save();X.beginPath();X.ellipse(PX,PY,PRX-14,PRY-8,0,0,2*PI);X.clip();
-  const ra=eo(cl(t,1.2,2.2))*.45;if(ra>0){const wob=Math.sin(t*9)*cl(t,2.6,3.0)*(1-cl(t,3.6,4.2))*8;X.globalAlpha=ra;X.drawImage(IM.moon,PX-70+wob,PY-30,140,60)}
-  X.globalAlpha=1;for(let k=0;k<4;k++){const q=cl(t,2.6+k*.22,3.9+k*.22);if(q>0&&q<1){X.strokeStyle='rgba(255,255,255,'+(1-q)*.7+')';X.lineWidth=2;X.beginPath();X.ellipse(PX,PY,10+q*PRX,(10+q*PRX)*PRY/PRX,0,0,2*PI);X.stroke()}}
-  X.restore();
-  // drop that starts the ripple
-  const dq=cl(t,2.25,2.62);if(dq>0&&dq<1){X.fillStyle='rgba(255,255,255,.9)';X.beginPath();X.ellipse(PX,lerp(my+MR,PY,ei(dq)),5,9,0,0,2*PI);X.fill()}
-  X.restore();
-  // moon + dial (screen space, rises away during dive)
-  const up=ei(cl(t,3.4,4.4))*-900;const ma=eo(cl(t,.6,1.6));
-  X.save();X.translate(0,up);
-  // dial
-  const dr=eo(cl(t,1.0,2.2));if(dr>0){X.strokeStyle='rgba(40,40,44,.45)';X.lineWidth=1.2;X.beginPath();X.arc(MX,my,330,-PI/2,-PI/2+dr*2*PI);X.stroke();
-   X.beginPath();X.arc(MX,my,300,PI/2,PI/2+dr*2*PI);X.stroke();
-   for(let i=0;i<72;i++){const a=i/72*2*PI-PI/2;if(i/72>dr)break;const L=i%6?6:14;X.beginPath();X.moveTo(MX+Math.cos(a)*300,my+Math.sin(a)*300);X.lineTo(MX+Math.cos(a)*(300+L),my+Math.sin(a)*(300+L));X.stroke()}
-   // orbit
-   X.save();X.translate(MX,my);X.rotate(-.22);X.strokeStyle='rgba(40,40,44,.55)';X.beginPath();X.ellipse(0,0,390,70,0,PI,PI+dr*2*PI);X.stroke();
-   const oa=t*.9;X.fillStyle='#2a2a2e';X.beginPath();X.arc(Math.cos(oa)*390,Math.sin(oa)*70,7,0,2*PI);X.fill();X.restore();
-   // today marker
-   const ta=(new Date()).getDate?0:0;X.fillStyle='#2a2a2e';X.beginPath();X.moveTo(MX,my-342);X.lineTo(MX-7,my-356);X.lineTo(MX+7,my-356);X.fill()}
-  X.globalAlpha=ma;X.save();X.translate(MX,my);X.rotate(t*.04);X.drawImage(IM.moon,-MR,-MR,MR*2,MR*2);X.restore();X.globalAlpha=1;
-  // date
-  const da=eo(cl(t,1.8,2.6))*(1-cl(t,3.2,3.7));if(da>0){X.globalAlpha=da;X.fillStyle='#2a2a2e';X.font='italic 46px CI';X.fillText(DATE[0],MX,1560-up);
-   X.font='italic 120px CI';X.fillText(DATE[1],MX,1670-up);X.font='600 17px N';sp(DATE[2],MX,1720-up,8);X.globalAlpha=1}
-  X.restore();
-  // dive splash ring
-  const sr=cl(t,4.2,4.9);if(sr>0&&sr<1){X.save();X.globalAlpha=(1-sr)*.8;X.strokeStyle='#fff';X.lineWidth=40*(1-sr);X.beginPath();X.arc(540,960,200+sr*1100,0,2*PI);X.stroke();X.restore()}
-  X.restore()}
- // ---- UNDERWATER ----
- if(uw>0){X.save();X.globalAlpha=uw;const z=1.25-.25*eo(cl(t,4.35,6))+Math.sin(t*.8)*.01;X.translate(540,960);X.scale(z,z);X.translate(-540,-960);X.drawImage(IM.uw,0,0,W,H);X.restore();
-  X.save();X.globalAlpha=uw*.14;X.fillStyle='#fff';X.fillRect(0,0,W,H);X.restore();
-  const gather=eio(cl(t,6.7,7.6));
-  BB.forEach((b,i)=>{const life=t-4.4-b.s*1.2;if(life<0)return;let y=H+80-life*b.sp*260;y=((y%(H+200))+H+200)%(H+200)-100;let x=b.x+Math.sin(life*1.5+b.w)*24;
-   if(gather>0){const a=i/BB.length*2*PI+t*.3;const tx=540+Math.cos(a)*(240+b.r),ty=900+Math.sin(a)*(240+b.r);x=lerp(x,tx,gather);y=lerp(y,ty,gather)}
-   bubble(x,y,b.r*(1-.5*gather),uw*cl(life,0,.4)*(1-cl(t,8.3,8.9)))});
-  X.font='500 38px SC';X.fillStyle='rgba(255,255,255,.92)';
-  LINES.forEach(([s,x,y,t0])=>{const k=cl(t,t0,t0+1.8);const a=Math.sin(Math.min(1,k*1.4)*PI*.5)*(1-cl(t,6.6,7.1));if(a<=0)return;X.globalAlpha=a*uw;X.save();X.shadowColor='rgba(0,0,0,.35)';X.shadowBlur=14;sp(s,x,y-k*110,6);X.restore()});
-  X.globalAlpha=1;
-  const ta=eo(cl(t,7.0,7.9));if(ta>0){X.globalAlpha=ta*(1-cl(t,8.4,9));X.fillStyle='#fff';X.save();X.shadowColor='rgba(0,0,0,.3)';X.shadowBlur=20;X.font='500 96px SC';sp('入梦',540,935,36);
-   X.font='italic 40px CI';X.fillText('where the moon keeps your dreams',540,1010);X.restore();X.globalAlpha=ta*(.55+.45*Math.sin(t*2.6))*(1-cl(t,8.4,9));X.fillStyle='#fff';X.font='600 17px N';sp('TAP TO ENTER',540,1640,9);X.globalAlpha=1}}
- // fades
- const fi=1-cl(t,0,.9);if(fi>0){X.fillStyle='rgba(233,233,231,'+fi+')';X.fillRect(0,0,W,H)}
- const fo=cl(t,8.4,9.0);if(fo>0){X.fillStyle='rgba(233,233,231,'+fo+')';X.fillRect(0,0,W,H)}
+ X.setTransform(1,0,0,1,0,0);X.fillStyle='#0c0c0d';X.fillRect(0,0,C.width,C.height);X.setTransform(S*D,0,0,S*D,OX*D,OY*D);
+ // --- linen (before eyes close) ---
+ if(t<2.8){X.save();const z=1.08-.06*eo(cl(t,0,2.8));X.translate(540,960);X.scale(z,z);X.translate(-540-20*t,-960+6*t);X.drawImage(IM.linen,0,0,W,H);X.restore();
+  // light breathing
+  X.fillStyle='rgba(255,255,255,'+(.06+.04*Math.sin(t*2))+')';X.fillRect(0,0,W,H)}
+ // --- door seam into room ---
+ const seam=cl(t,3.0,3.6),open=eio(cl(t,3.55,4.7));
+ if(t>=2.7){const dot=eo(cl(t,2.8,3.05));if(seam<=0&&dot>0){X.fillStyle='rgba(240,238,232,'+dot+')';X.beginPath();X.arc(540,960,2.5+dot*2,0,2*PI);X.fill()}
+  if(seam>0){const hh=eio(seam)*H;const ww=3+open*W;X.save();X.beginPath();X.rect(540-ww/2,960-hh/2,ww,hh);X.clip();
+   const z=lerp(1.35,1.0,eo(open))*lerp(1,1.32,eio(cl(t,4.6,7.6)));X.translate(CH.x,CH.y);X.scale(z,z);X.translate(-CH.x,-CH.y);X.drawImage(IM.room,0,0,W,H);
+   // paper sheets drifting in from the window
+   PAP.forEach(p=>{const k=cl(t,p.t0,p.t0+3.2);if(k<=0||k>=1)return;const x=300+p.dx*k,y=p.y0+p.dy*k+Math.sin(k*5+p.ph)*p.wob;const fl=Math.cos(t*p.sp+p.ph);
+    X.save();X.translate(x,y);X.rotate(Math.sin(t*p.sp*.5+p.ph)*.8);X.scale(fl,1);const w=46*p.sz,h=60*p.sz;X.fillStyle=`rgba(${fl>0?248:214},${fl>0?247:213},${fl>0?244:210},${Math.sin(k*PI)*.95})`;X.fillRect(-w/2,-h/2,w,h);X.restore()});
+   X.restore();
+   if(open<1){X.save();X.shadowColor='rgba(240,236,226,.9)';X.shadowBlur=30;X.fillStyle='rgba(245,243,236,.9)';X.fillRect(540-ww/2-1,960-hh/2,2,hh);X.fillRect(540+ww/2-1,960-hh/2,2,hh);X.restore()}}}
+ // eyelids
+ if(t<3.0)lids(lidOpen(t));
+ // --- typography (own layout: vertical title right, note bottom-left) ---
+ const ta=eo(cl(t,5.6,6.6))*(1-cl(t,7.6,8.2));if(ta>0){X.globalAlpha=ta;X.fillStyle='#fbfaf6';X.save();X.shadowColor='rgba(0,0,0,.28)';X.shadowBlur=18;
+  X.font='500 120px SC';X.textAlign='center';X.fillText('入',900,470);X.fillText('梦',900,610);
+  X.fillRect(810,330,1.5,lerp(0,330,eo(cl(t,5.8,6.8))));
+  X.textAlign='left';X.font='italic 40px CI';X.fillText('close your eyes,',96,1620);X.fillText('the room is still here.',96,1668);
+  X.font='600 16px N';X.globalAlpha=ta*(.55+.45*Math.sin(t*2.6));X.fillText('T A P   T O   E N T E R',98,1744);X.restore();X.globalAlpha=1}
+ // window light blooms to white at the end
+ const wl=ei(cl(t,7.5,8.6));if(wl>0){X.save();const g=X.createRadialGradient(360,900,50,360,900,400+wl*1600);g.addColorStop(0,'rgba(236,235,232,'+wl+')');g.addColorStop(1,'rgba(236,235,232,'+wl*wl+')');X.fillStyle=g;X.fillRect(0,0,W,H);X.restore()}
+ const fi=1-cl(t,0,.7);if(fi>0){X.fillStyle='rgba(12,12,13,'+fi+')';X.fillRect(0,0,W,H)}
 };
-function lerp(a,b,k){return a+(b-a)*k}
-const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-let DATE;(function(){const d=window.__REC?new Date(2027,0,2):new Date();DATE=[MON[d.getMonth()],String(d.getDate()).padStart(2,'0'),String(d.getFullYear())+' · NIGHT ARCHIVE']})();
 function img(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=src})}
-Promise.all([img('scene','scene.jpg'),img('uw','uw.jpg'),img('moon','moon.webp'),document.fonts.load('italic 46px CI'),document.fonts.load('500 38px SC'),document.fonts.load('600 17px N')].map(p=>p.catch(()=>{}))).then(()=>{fit();window.READY=true;
+Promise.all([img('linen','linen.jpg'),img('room','room.jpg'),document.fonts.load('500 120px SC'),document.fonts.load('italic 40px CI'),document.fonts.load('600 16px N')].map(p=>p.catch(()=>{}))).then(()=>{fit();window.READY=true;
  const TO=new URLSearchParams(location.search).get('to');addEventListener('click',()=>{if(TO)location.href=TO});
- if(!window.__REC){const st=performance.now();(function f(){const e=(performance.now()-st)/1000;draw(e<8.3?e:8.3);requestAnimationFrame(f)})()}});
+ if(!window.__REC){const st=performance.now();(function f(){const e=(performance.now()-st)/1000;draw(Math.min(e,7.4));requestAnimationFrame(f)})()}});
 </script></body></html>
